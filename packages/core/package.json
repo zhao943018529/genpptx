@@ -1,0 +1,17 @@
+{
+  "name": "@genpptx/core",
+  "version": "0.1.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "@genpptx/pptx-builder": "workspace:*"
+  },
+  "devDependencies": {
+    "@genpptx/tsconfig": "workspace:*",
+    "typescript": "^5.3.0"
+  }
+}
