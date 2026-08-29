@@ -12,9 +12,12 @@ Run commands from the repository root:
 - `pnpm build` runs each package build through Turbo and emits `dist/` output.
 - `pnpm dev` starts persistent package watchers and the playground development server.
 - `pnpm --filter @genpptx/playground dev` starts only the Vite playground.
-- `pnpm lint` invokes the Turbo lint pipeline; packages currently need their own `lint` scripts before this performs substantive checks.
+- `pnpm lint` runs ESLint across workspace source and automation scripts.
+- `pnpm test` runs Vitest unit and OOXML contract tests.
+- `pnpm test:e2e` runs the browser export flow with Playwright.
+- `pnpm verify` runs the complete local quality gate required before a PR.
 
-The root does not pin a pnpm release. Use a pnpm version compatible with your Node version; pnpm 11 requires Node 22.13 or newer.
+The root pins pnpm 11.0.9 and requires Node 22.13 or newer. Use the versions declared in `package.json` and `.nvmrc`.
 
 ## Coding Style & Naming Conventions
 
@@ -22,7 +25,7 @@ TypeScript is strict and targets ES2020. Use semicolons, explicit exported types
 
 ## Testing Guidelines
 
-Tests are colocated in `packages/html-parser/src/**/__tests__/`; test doubles live in adjacent `__mocks__/` folders. Follow the existing `describe`/`it` style and name tests after the unit or behavior. No test runner script or coverage threshold is currently configured. When adding runnable tests, add the package-level test dependency and script, wire a root Turbo `test` task, and document the command. Until then, treat `pnpm build` as the required type/build check.
+Tests are colocated in `packages/html-parser/src/**/__tests__/` or grouped under `tests/unit`, `tests/ooxml`, and `tests/e2e`. Follow the existing `describe`/`it` style and name tests after behavior. New or modified core modules must maintain at least 80% line/statement coverage and 70% branch coverage. On autonomous branches, commit first and run `pnpm agent:verify` from a clean worktree so that exact commit receives a verification manifest.
 
 ## Commit & Pull Request Guidelines
 
@@ -31,3 +34,7 @@ History is minimal and uses short descriptive subjects (for example, `项目初�
 ## Security & Configuration
 
 Keep secrets in ignored `.env*` files. Do not commit dependency folders, generated builds, coverage output, logs, or local editor/agent configuration.
+
+## Autonomous Agent Workflow
+
+Use `$autonomous-dev` for scheduled Issue-to-PR work. The Approved design in `docs/superpowers/specs/2026-04-10-html-to-pptx-conversion-design.md` is the only product authority. Process one allowlisted, labeled Issue at a time in an isolated worktree. Never push to `main`, merge, publish, force-push, expose credentials, weaken required checks, or approve visual baseline changes. After three failed repair attempts, preserve evidence, mark the Issue blocked, and stop taking new work.

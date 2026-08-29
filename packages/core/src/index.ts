@@ -1,20 +1,67 @@
 import { createPresentation, type Template, type ExportHost } from '@genpptx/pptx-builder';
 
-export async function convertHtmlToPptx(root: HTMLElement | DocumentFragment): Promise<Blob> {
+export interface ConversionProgress {
+  phase: 'parsing' | 'layout' | 'conversion' | 'rendering' | 'generation';
+  current: number;
+  total: number;
+  message: string;
+}
+
+export interface ConversionOptions {
+  width?: number;
+  height?: number;
+  overflow?: 'scale' | 'crop' | 'paginate';
+  host?: ExportHost;
+  embedFonts?: boolean;
+  onProgress?: (progress: ConversionProgress) => void;
+}
+
+export async function convertHtmlToPptx(
+  input: string | HTMLElement | DocumentFragment,
+  options: ConversionOptions = {}
+): Promise<Blob> {
   // TODO: Parse DOM into Template structure
   // For now, create a minimal template
+  void input;
+  const width = options.width ?? 960;
+  const height = options.height ?? 540;
+
+  options.onProgress?.({
+    phase: 'generation',
+    current: 0,
+    total: 1,
+    message: 'Creating presentation package'
+  });
+
   const template: Template = {
     version: "1.0",
     pageType: "page",
     global: {
-      width: 960,
-      height: 540
+      width,
+      height
     },
-    layouts: []
+    layouts: [
+      {
+        background: {
+          type: 'color',
+          data: {
+            color: '#FFFFFF',
+            colors: [],
+            opacity: 1,
+            url: '',
+            scaled: false,
+            mode: '',
+            angle: 0
+          }
+        },
+        elements: [],
+        notes: { body: '' }
+      }
+    ]
   };
 
   // Minimal ExportHost implementation
-  const host: ExportHost = {
+  const host: ExportHost = options.host ?? {
     async loadFile(src: string): Promise<[Blob, string]> {
       const response = await fetch(src);
       const blob = await response.blob();
@@ -31,5 +78,15 @@ export async function convertHtmlToPptx(root: HTMLElement | DocumentFragment): P
     }
   };
 
-  return createPresentation(template, host);
+  host.embedFonts = options.embedFonts ?? host.embedFonts ?? false;
+  const presentation = await createPresentation(template, host);
+
+  options.onProgress?.({
+    phase: 'generation',
+    current: 1,
+    total: 1,
+    message: 'Presentation package created'
+  });
+
+  return presentation;
 }

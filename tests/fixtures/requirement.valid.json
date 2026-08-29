@@ -1,0 +1,13 @@
+{
+  "title": "Preserve basic text in exported slides",
+  "goal": "Export a deterministic text fixture as editable PowerPoint text.",
+  "rationale": "Editable text is an observable success criterion in the Approved design.",
+  "specReferences": ["Success Criteria"],
+  "scope": ["Convert one styled paragraph fixture"],
+  "outOfScope": ["Tables, charts, and animations"],
+  "acceptanceCriteria": ["The exported slide contains an editable text shape"],
+  "verification": ["pnpm test", "pnpm visual:powerpoint"],
+  "dependencies": [],
+  "risk": "Font metrics vary across hosts.",
+  "workspace": "@genpptx/core"
+}

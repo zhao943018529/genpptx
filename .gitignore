@@ -9,6 +9,7 @@ out/
 
 # Turbo
 .turbo/
+.pnpm-store/
 
 # Environment variables
 .env
@@ -35,14 +36,24 @@ pnpm-debug.log*
 
 # Testing
 coverage/
+playwright-report/
+test-results/
+.agent/
 
 # AI agent configs
-.agents/
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/autonomous-dev/
+!.agents/skills/autonomous-dev/**
 .claude/
 .kiro/
 .windsurf/
 CLAUDE.md
 skills-lock.json
 
-# Reference materials (not source code)
-references/
+# Root-level reference materials (not source code)
+/references/
+
+# Superseded local design drafts
+docs/superpowers/specs/del_*

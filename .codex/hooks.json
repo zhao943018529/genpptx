@@ -1,0 +1,30 @@
+{
+  "description": "Safety and completion guards for autonomous development runs.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/agent/pre-tool-policy.mjs\"",
+            "timeout": 10,
+            "statusMessage": "Checking autonomous development command policy"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/agent/stop-guard.mjs\"",
+            "timeout": 10,
+            "statusMessage": "Checking autonomous development completion evidence"
+          }
+        ]
+      }
+    ]
+  }
+}

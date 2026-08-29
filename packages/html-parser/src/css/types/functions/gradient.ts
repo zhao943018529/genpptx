@@ -98,15 +98,20 @@ export const calculateGradientDirection = (
 
 const distance = (a: number, b: number): number => Math.sqrt(a * a + b * b);
 
+type CornerSearchResult = {
+    optimumDistance: number;
+    optimumCorner: [number, number] | null;
+};
+
 const findCorner = (width: number, height: number, x: number, y: number, closest: boolean): [number, number] => {
-    const corners = [
+    const corners: Array<[number, number]> = [
         [0, 0],
         [0, height],
         [width, 0],
         [width, height]
     ];
 
-    return corners.reduce(
+    return corners.reduce<CornerSearchResult>(
         (stat, corner) => {
             const [cx, cy] = corner;
             const d = distance(x - cx, y - cy);

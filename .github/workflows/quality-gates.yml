@@ -1,0 +1,96 @@
+name: Autonomous quality gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.0.9
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Enforce visual baseline approval
+        if: github.event_name == 'pull_request'
+        run: pnpm visual:policy
+        env:
+          VISUAL_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          VISUAL_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_LABELS_JSON: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+      - run: pnpm verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-artifacts
+          path: |
+            coverage/
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+
+  powerpoint-policy:
+    name: powerpoint-policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a trusted branch and explicit runner approval
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_LABELS_JSON: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          if [[ "$HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" ]]; then
+            echo "Fork pull requests cannot execute on the PowerPoint runner. Recreate the change on a trusted branch."
+            exit 1
+          fi
+          node -e "const labels=JSON.parse(process.env.PR_LABELS_JSON); if (!labels.includes('safe-for-mac-runner')) { console.error('Add safe-for-mac-runner only after reviewing the diff.'); process.exit(1) }"
+
+  powerpoint-visual:
+    name: powerpoint-visual
+    needs: [verify, powerpoint-policy]
+    runs-on: [self-hosted, macOS, genpptx-powerpoint]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.0.9
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: verification-artifacts
+          path: downloaded-artifacts
+      - run: pnpm visual:powerpoint -- --artifact-dir downloaded-artifacts/test-results/pptx
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: powerpoint-visual-report
+          path: test-results/powerpoint/
+          if-no-files-found: error

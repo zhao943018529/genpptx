@@ -1,0 +1,25 @@
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+default_permissions = "autonomous-dev"
+
+[features]
+hooks = true
+network_proxy = true
+
+[permissions.autonomous-dev]
+description = "Workspace edits plus narrowly scoped package and GitHub network access."
+extends = ":workspace"
+
+[permissions.autonomous-dev.filesystem.":workspace_roots"]
+"**/.env*" = "deny"
+"**/*.pem" = "deny"
+"**/*.key" = "deny"
+
+[permissions.autonomous-dev.network]
+enabled = true
+
+[permissions.autonomous-dev.network.domains]
+"github.com" = "allow"
+"api.github.com" = "allow"
+"objects.githubusercontent.com" = "allow"
+"registry.npmjs.org" = "allow"

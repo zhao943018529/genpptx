@@ -25,6 +25,30 @@ export interface Template {
     master?: any[]
 }
 
+const DEFAULT_MASTER = {
+    theme: {
+        dk1: '#000000',
+        lt1: '#FFFFFF',
+        dk2: '#44546A',
+        lt2: '#E7E6E6',
+        accent1: '#4472C4',
+        accent2: '#ED7D31',
+        accent3: '#A5A5A5',
+        accent4: '#FFC000',
+        accent5: '#5B9BD5',
+        accent6: '#70AD47',
+        hlink: '#0563C1',
+        folHlink: '#954F72'
+    }
+};
+
+const PRESENTATION_NAMESPACES = {
+    xmlns: 'http://schemas.openxmlformats.org/presentationml/2006/main',
+    'xmlns:p': 'http://schemas.openxmlformats.org/presentationml/2006/main',
+    'xmlns:a': 'http://schemas.openxmlformats.org/drawingml/2006/main',
+    'xmlns:r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+};
+
 interface BaseInfo {
     name: string;
     top: number;
@@ -354,12 +378,12 @@ export function Ln({ stroke, strokeWidth, linecap, linedash, linejoin, headEnd, 
     </a:ln>
 }
 
-function SlideMaster({ master, id }: any, context: BuildContext) {
+function SlideMaster({ master = DEFAULT_MASTER, id = 1 }: any, context: BuildContext) {
     const miniLayoutId = 2147483649;
 
     context.relation(`../theme/theme${id}.xml`, NameSpace.theme, <Theme theme={master.theme} />);
 
-    return <sldMaster>
+    return <sldMaster {...PRESENTATION_NAMESPACES}>
         <cSld>
             <spTree>
                 <nvGrpSpPr>
@@ -381,7 +405,7 @@ function SlideMaster({ master, id }: any, context: BuildContext) {
 function SlideLayout(data: any, context: BuildContext) {
     context.relation(`../slideMasters/slideMaster1.xml`, NameSpace.slideMaster, <SlideMaster />)
 
-    return <sldLayout>
+    return <sldLayout {...PRESENTATION_NAMESPACES}>
         <cSld>
             <spTree>
                 <nvGrpSpPr>
@@ -1464,7 +1488,7 @@ function getRange(elements: Element[], sx: number = 0, sy: number = 0): [number,
 function NotesMaster({ }, context: BuildContext) {
     context.link(`../theme/theme1.xml`, NameSpace.theme);
 
-    return <notesMaster>
+    return <notesMaster {...PRESENTATION_NAMESPACES}>
         <cSld>
             <spTree>
                 <nvGrpSpPr>
@@ -1483,7 +1507,7 @@ function NotesSlide({ notes, index }: { notes: { body: string }, index: number }
     context.link(`../slides/slide${index}.xml`, NameSpace.slide);
     context.relation(`../notesMasters/notesMaster1.xml`, NameSpace.notesMaster, <NotesMaster />)
 
-    return <notes>
+    return <notes {...PRESENTATION_NAMESPACES}>
         <cSld>
             <spTree>
                 <p:nvGrpSpPr>
@@ -1538,7 +1562,7 @@ function Slide({ page, index, width, height }: { page: Page, index: number, widt
 
     let range = getRange(page.elements);
 
-    return <sld>
+    return <sld {...PRESENTATION_NAMESPACES}>
         <cSld>
             <bg>
                 <bgPr>
@@ -1556,28 +1580,29 @@ function Slide({ page, index, width, height }: { page: Page, index: number, widt
 function EmbeddedFontList(data: any, context: BuildContext) {
     const map = context.embeddFont();
 
-    return <embeddedFontLst>
+    return map.length ? <embeddedFontLst>
         {map.map(([fontName, id]) => <embeddedFont>
             <font typeface={fontName} />
             <regular r:id={id} />
         </embeddedFont>)}
-    </embeddedFontLst>
+    </embeddedFontLst> : <></>
 }
 
 function Presentation({ template }: { template: Template }, context: BuildContext) {
     const { global: { width, height }, master } = template;
+    const masters = master?.length ? master : [DEFAULT_MASTER];
 
     const miniMasterId = 2147483648;
     const miniSlideId = 256;
 
-    master?.slice(0, 1).forEach((p, i) => {
+    masters.slice(0, 1).forEach((p, i) => {
         context.relation(`theme/theme${i + 1}.xml`, NameSpace.theme, <Theme theme={p.theme} />);
     })
 
-    return <presentation embedTrueTypeFonts="1">
+    return <presentation {...PRESENTATION_NAMESPACES} embedTrueTypeFonts={context.embedFonts ? '1' : '0'}>
         <sldMasterIdLst>
             {
-                master?.slice(0, 1).map((p, i) => <sldMasterId id={miniMasterId + i} r:id={
+                masters.slice(0, 1).map((p, i) => <sldMasterId id={miniMasterId + i} r:id={
                     context.relation(`slideMasters/slideMaster${i + 1}.xml`, NameSpace.slideMaster, <SlideMaster master={p} id={i + 1} />)
                 } />)
             }
@@ -1868,7 +1893,7 @@ export async function createPresentation(template: Template, host: ExportHost) {
         // Object.assign(element.props,);
 
         // console.log("NameSpace.relationships", NameSpace.relationships);
-        writeXmlFile(name, renderString(element));
+        writeXmlFile(name, renderString(element, context));
     }
 
     function writeXmlFile(name: string, content: string) {
