@@ -7,6 +7,8 @@
 3. Run `pnpm install`, `pnpm exec playwright install chromium`, and `pnpm agent:check`.
 4. Authenticate `codex` and `gh auth login` interactively. Never export either token into the repository or CI.
 
+On the first `pnpm visual:powerpoint` run, grant PowerPoint access only to the staged PPTX and PDF files under `~/Library/Application Support/genpptx/powerpoint-visual/`. These files are updated in place so their macOS sandbox bookmarks survive CI checkouts. Set `GENPPTX_POWERPOINT_STAGE_DIR` only when the runner needs a different persistent directory.
+
 ## GitHub bootstrap
 
 Create/configure the public repository only after reviewing the dry run:
