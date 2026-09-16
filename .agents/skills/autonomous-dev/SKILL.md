@@ -27,7 +27,7 @@ Read [references/requirement-contract.md](references/requirement-contract.md) wh
 1. Inspect `gh issue list` and `gh pr list` for workflow labels. If prerequisites are missing, report the blocker and stop.
 2. If an internal agent PR is open:
    - failing checks or `agent:needs-fix`: repair in its branch, run `pnpm agent:verify`, push, and record the attempt;
-   - green deterministic checks but no `autonomous-ai-review`: perform a fresh read-only review and publish the status;
+   - green deterministic checks but no `autonomous-ai-review`: in a fresh read-only context, review the exact current PR head against its validated requirement, write the complete report defined by `references/review-contract.md`, and publish it with `node scripts/agent/publish-review-status.mjs <review.json> --requirement <requirement.json> --pr <number> --apply`; report completeness does not establish independence unless the review context and publishing credentials are separate from the implementation actor;
    - all checks green: leave the PR for human merge and stop.
 3. If an `agent:proposed` Issue exists, independently validate its scope and acceptance criteria. Move it to `agent:ready` or comment concrete rejection reasons and mark it blocked.
 4. If an `agent:ready` Issue exists, claim it, write a decision-complete plan, implement with focused tests, commit the intended change, run `pnpm agent:verify` on that clean commit, push, and open a PR linked to the Issue.

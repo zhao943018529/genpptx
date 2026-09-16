@@ -20,8 +20,7 @@
     "verify": "pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && pnpm test:e2e",
     "agent:check": "node scripts/agent/check-environment.mjs",
     "agent:verify": "node scripts/agent/run-verification.mjs",
-    "visual:powerpoint": "node scripts/visual/run-powerpoint-validation.mjs",
-    "visual:policy": "node scripts/visual/check-baseline-policy.mjs"
+    "visual:powerpoint": "node scripts/visual/run-powerpoint-validation.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

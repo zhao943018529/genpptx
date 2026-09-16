@@ -6,7 +6,7 @@
   "scope": ["Convert one styled paragraph fixture"],
   "outOfScope": ["Tables, charts, and animations"],
   "acceptanceCriteria": ["The exported slide contains an editable text shape"],
-  "verification": ["pnpm test", "pnpm visual:powerpoint"],
+  "verification": ["Run pnpm test and require the private powerpoint-visual check for the exact PR head SHA."],
   "dependencies": [],
   "risk": "Font metrics vary across hosts.",
   "workspace": "@genpptx/core"

@@ -2,7 +2,28 @@
   "commit": "0123456789abcdef0123456789abcdef01234567",
   "verdict": "passed",
   "summary": "Acceptance criteria and required checks passed.",
-  "criteria": [],
+  "criteria": [
+    {
+      "criterion": "The exported slide contains an editable text shape",
+      "result": "passed",
+      "evidence": [
+        "Local fixture evidence: pnpm test and the exact-head private powerpoint-visual check passed."
+      ]
+    }
+  ],
   "findings": [],
-  "checks": []
+  "checks": [
+    {
+      "name": "verify",
+      "url": "https://github.com/example/genpptx/actions/runs/100"
+    },
+    {
+      "name": "powerpoint-policy",
+      "url": "https://github.com/example/genpptx/runs/101"
+    },
+    {
+      "name": "powerpoint-visual",
+      "url": "https://github.com/example/genpptx/runs/102"
+    }
+  ]
 }

@@ -5,7 +5,5 @@
   { "name": "agent:pr-open", "color": "1d76db", "description": "Implementation PR is open" },
   { "name": "agent:needs-fix", "color": "d93f0b", "description": "Required check or independent review needs remediation" },
   { "name": "agent:blocked", "color": "b60205", "description": "Stopped after the repair limit or an unrecoverable blocker" },
-  { "name": "agent:done", "color": "5319e7", "description": "Requirement merged with verification evidence" },
-  { "name": "safe-for-mac-runner", "color": "0052cc", "description": "Maintainer authorizes execution on the isolated PowerPoint runner" },
-  { "name": "visual-baseline-approved", "color": "006b75", "description": "Maintainer approves visual golden-file changes" }
+  { "name": "agent:done", "color": "5319e7", "description": "Requirement merged with verification evidence" }
 ]
